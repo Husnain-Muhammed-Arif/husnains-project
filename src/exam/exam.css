@@ -1,0 +1,439 @@
+/* The 3D view shrinks to leave room for the panel, so the hand is never covered. */
+.with-panel {
+  --panel: 400px;
+}
+
+.with-panel .stage {
+  right: var(--panel);
+}
+
+.with-panel .top {
+  right: var(--panel);
+}
+
+.panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center; /* a long list starts at the top and scrolls */
+  gap: 16px;
+  width: var(--panel);
+  padding: 24px;
+  overflow-y: auto;
+  background: var(--drape-deep);
+}
+
+.panel h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.panel h2:focus {
+  outline: none;
+}
+
+.panel h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.panel .score {
+  color: var(--iodine);
+  font-size: 3rem;
+}
+
+.stack {
+  display: grid;
+  gap: 8px;
+}
+
+.topics {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.topics legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.topic {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  border-top: 1px solid rgb(75 133 121 / 0.5);
+  cursor: pointer;
+}
+
+.topic input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--iodine);
+}
+
+.topic span {
+  margin-left: auto;
+  color: #a9cdc3;
+}
+
+.other-exam {
+  justify-self: start;
+  align-self: flex-start;
+}
+
+.setup {
+  justify-content: flex-start;
+}
+
+.case h2 {
+  font-size: 1.25rem;
+}
+
+.case-result {
+  display: grid;
+  gap: 12px;
+}
+
+.case-result a {
+  color: inherit;
+}
+
+/* The names of some parts are longer than a phone is wide. */
+.case-result .button {
+  padding-block: 8px;
+  white-space: normal;
+}
+
+.case-result h3 {
+  scroll-margin-top: 12px;
+}
+
+.case-result h3:focus {
+  outline: none;
+}
+
+.wanted {
+  color: var(--iodine);
+}
+
+.find-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.find-buttons .button:nth-child(5) {
+  grid-column: 1 / -1;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.button.choice:disabled {
+  opacity: 1;
+}
+
+/* What the colors on the model mean. The same as in Viewer.jsx. */
+.key {
+  margin-right: 20px;
+}
+
+.key::before {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--key);
+  content: '';
+}
+
+.key-part {
+  --key: #ff8a1f;
+}
+
+.key-related {
+  --key: #2f9fd6;
+}
+
+.button-main {
+  border-color: var(--iodine);
+  background: var(--iodine);
+  color: #2a1503;
+}
+
+.button-plain {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progress .button {
+  margin-right: -16px; /* as wide as the edge of the panel on a phone */
+}
+
+.clock {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  align-items: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-track {
+  height: 8px;
+  border-radius: 4px;
+  background: #0b2824;
+  overflow: hidden;
+}
+
+.clock-bar {
+  height: 100%;
+  background: var(--bone);
+  transform-origin: left;
+  animation: drain linear forwards;
+}
+
+.clock-low {
+  color: var(--iodine);
+}
+
+.clock-low .clock-bar {
+  background: var(--iodine);
+}
+
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding-block: 8px;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+}
+
+.choice[aria-pressed='true'] {
+  border-color: var(--iodine);
+  color: var(--iodine);
+}
+
+.choice-key {
+  flex: 0 0 1rem;
+  color: #a9cdc3;
+  text-align: center;
+}
+
+.choice:disabled {
+  cursor: default;
+}
+
+.choice-right {
+  border-color: #c9f2d6;
+  background: #c9f2d6;
+  color: #0c3320;
+}
+
+.choice-wrong {
+  border-color: #ffb3a3;
+  color: #ffc9bd;
+}
+
+.choice-right .choice-key,
+.choice-wrong .choice-key {
+  color: inherit;
+}
+
+.choice-dim {
+  border-color: transparent;
+  color: #a9cdc3;
+}
+
+/* The organ quiz: pairs that are being matched, and the right answer of an order or pairs. */
+.pairs {
+  display: grid;
+  gap: 8px;
+}
+
+.choice[aria-pressed='true'] .choice-key {
+  color: inherit;
+  font-weight: 700;
+}
+
+.answer-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answer-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-left: 4px solid;
+  line-height: 1.3;
+}
+
+.answer-list .was-right {
+  border-color: #c9f2d6;
+}
+
+.answer-list .was-wrong {
+  border-color: #ffb3a3;
+}
+
+.answer-list .mark {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.was-right .mark {
+  color: #c9f2d6;
+}
+
+.was-wrong .mark,
+.answer-list .yours {
+  color: #ffc9bd;
+}
+
+.answer-list .yours {
+  display: block;
+}
+
+.feedback {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+}
+
+.missed {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+  .topics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+
+  .with-panel {
+    --panel: min(400px, 58dvh);
+  }
+
+  .with-panel .stage {
+    right: 0;
+    bottom: var(--panel);
+  }
+
+  .with-panel .top {
+    right: 0;
+  }
+
+  .panel {
+    inset: auto 0 0;
+    justify-content: flex-start;
+    gap: 10px;
+    width: auto;
+    height: var(--panel);
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .panel h2 {
+    font-size: 1.25rem;
+  }
+
+  .panel .score {
+    font-size: 2.25rem;
+  }
+}
+
+/* Mystery injury: what the student finds by tapping, and the clues. */
+.examined {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-height: 1.5em;
+}
+
+.examined-bad {
+  color: var(--iodine);
+  font-weight: 700;
+}
+
+.mystery-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.mystery-head .button {
+  flex: none;
+}
+
+.mystery-head small {
+  margin-left: 8px;
+  color: var(--iodine);
+  font-variant-numeric: tabular-nums;
+}
+
+.clues {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.clues dt {
+  color: #a9cdc3;
+  font-size: 0.875rem;
+}
+
+.clues dd {
+  margin: 0;
+}
+
+.new-best {
+  color: #c9f2d6;
+  font-weight: 700;
+}

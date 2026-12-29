@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Husnain’s project</title>
+  </head>
+  <body>
+    <div id="root">
+      <!-- The app replaces this. It shows on a slow connection, and stays when this file is opened from its folder. -->
+      <style>
+        .not-started { max-width: 30rem; margin: 20vh auto; padding: 24px; font: 1.125rem/1.5 system-ui, sans-serif; opacity: 0; animation: not-started 0s 3s forwards; }
+        @keyframes not-started { to { opacity: 1; } }
+      </style>
+      <div class="not-started">
+        <h1>The app is loading</h1>
+        <p>This can take a moment on a slow connection. If nothing happens after a minute, refresh the page.</p>
+      </div>
+      <script>
+        if (location.protocol === 'file:')
+          document.querySelector('.not-started').innerHTML =
+            '<h1>The app cannot start from its folder</h1><p>Open this address instead: <a href="http://localhost:5173">http://localhost:5173</a></p>'
+      </script>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

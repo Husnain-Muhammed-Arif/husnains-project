@@ -1,0 +1,90 @@
+.view-tools {
+  position: absolute;
+  z-index: 2;
+  top: 88px;
+  right: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 16rem;
+  pointer-events: none;
+}
+
+.view-switch {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--drape-line);
+  border-radius: 6px;
+}
+
+.view-tools button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  background: rgb(18 58 52 / 0.9);
+  color: var(--bone);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.view-tools button[aria-pressed='true'] {
+  background: var(--bone);
+  color: var(--drape-deep);
+}
+
+.view-tools button:focus-visible {
+  outline: 3px solid var(--iodine);
+  outline-offset: -3px;
+}
+
+.view-tools .view-centre {
+  order: -1;
+  border: 1px solid var(--drape-line);
+  border-radius: 6px;
+}
+
+/* Tells what to do, then gets out of the way. */
+.view-tools p {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgb(11 40 36 / 0.85);
+  font-size: 0.875rem;
+  animation: view-hint 5s forwards;
+}
+
+@keyframes view-hint {
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 800px) {
+  .view-tools {
+    top: 124px;
+    right: 16px;
+  }
+
+  /* Show related: no layer buttons, but the search is there. */
+  .no-layers .view-tools {
+    top: 72px;
+  }
+
+  /* No layer buttons and no search there, so there is room beside Home. */
+  .no-layers.no-search .view-tools {
+    top: 22px;
+    right: 102px;
+    max-width: 11.5rem;
+  }
+
+  .no-layers.no-search .view-centre {
+    order: 0;
+  }
+}

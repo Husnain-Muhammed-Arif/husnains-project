@@ -1,0 +1,176 @@
+.top-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Near the top, so a phone's keyboard does not cover the results. */
+.search {
+  margin-top: max(16px, 8vh);
+  overflow: hidden;
+}
+
+.search-body {
+  display: flex;
+  flex-direction: column;
+  max-height: min(34rem, 80dvh);
+  padding: 16px;
+}
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--drape-line);
+  border-radius: 6px;
+  background: rgb(6 24 21 / 0.5);
+  color: var(--bone);
+  font: inherit;
+}
+
+.search-input::placeholder {
+  color: #a9cdc3;
+}
+
+.search-input:focus-visible {
+  outline: 3px solid var(--iodine);
+  outline-offset: 1px;
+}
+
+.search-message {
+  margin-top: 12px;
+  color: #a9cdc3;
+  font-size: 0.9375rem;
+}
+
+.search-message:empty {
+  display: none;
+}
+
+/* The button at the bottom left of the home screen. */
+.search-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 24px 0 18px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--iodine);
+  color: #2a1503;
+  font: inherit;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.search-open:hover {
+  background: #ffc286;
+}
+
+.search-open:focus-visible {
+  outline: 3px solid var(--iodine);
+  outline-offset: 3px;
+}
+
+.search-open svg {
+  width: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* The window that grows out of it: the text field stays where the button was, and the results are above it. */
+.search-corner {
+  --low: max(var(--bottom), calc(var(--keyboard, 0px) + 8px));
+  inset: auto auto var(--low) calc(var(--left) - 4px);
+  width: min(30rem, calc(100vw - 2 * (var(--left) - 4px)));
+  margin: 0;
+}
+
+.search-corner[open] {
+  animation: grow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.search-corner::backdrop {
+  background: rgb(6 24 21 / 0.45);
+}
+
+.search-corner .search-body {
+  flex-direction: column-reverse;
+  max-height: min(40rem, calc(var(--seen, 100dvh) + var(--keyboard, 0px) - var(--low) - 16px));
+  padding: 8px;
+}
+
+.search-corner .search-message {
+  margin: 4px 8px 10px;
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(calc(100% - 52px) calc(100% - 130px) 0 0 round 26px);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-corner[open] {
+    animation: none;
+  }
+}
+
+.search-results {
+  margin: 8px 0 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.search-results h3 {
+  margin: 0;
+  padding: 14px 12px 4px;
+  color: #a9cdc3;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.search-results .search-more {
+  min-height: 44px;
+  color: var(--link);
+}
+
+.search-results [role=option] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.search-results [role=option]:hover,
+.search-results [role=option][aria-selected='true'] {
+  background: var(--drape);
+}
+
+.search-results .layer-dot {
+  flex: none;
+}
+
+.search-results small {
+  display: block;
+  color: #a9cdc3;
+  font-size: 0.875rem;
+  font-weight: 400;
+}

@@ -1,0 +1,28 @@
+.arm-switch {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--drape-line);
+  border-radius: 6px;
+}
+
+.arm-switch button {
+  min-height: 44px;
+  flex: 1;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--bone);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.arm-switch button[aria-pressed='true'] {
+  background: var(--bone);
+  color: var(--drape-deep);
+}
+
+.arm-switch button:focus-visible {
+  outline: 3px solid var(--iodine);
+  outline-offset: -3px;
+}

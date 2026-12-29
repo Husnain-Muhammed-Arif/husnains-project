@@ -1,0 +1,329 @@
+:root {
+  --drape: #1f5a50; /* surgical drape green */
+  --drape-deep: #123a34;
+  --drape-line: #4b8579;
+  --bone: #f3ead6;
+  --iodine: #ffac5c;
+  --link: #8fd3fa; /* text that can be tapped */
+
+  color-scheme: dark;
+  color: var(--bone);
+  font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* A layout rule must never bring back what is hidden. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.app {
+  position: relative;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, var(--drape), var(--drape-deep) 85%);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.stage canvas {
+  touch-action: none;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.status .button {
+  pointer-events: auto;
+}
+
+/* A region whose files are still on their way. Not shown when they come at once. */
+.arriving {
+  position: absolute;
+  top: 38%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.arriving span {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: var(--drape-deep);
+  font-weight: 600;
+  animation: arriving 0.2s 0.5s backwards;
+}
+
+@keyframes arriving {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The bars let touches through to the model, except on their buttons. */
+.top,
+.bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  pointer-events: none;
+}
+
+.top {
+  top: 0;
+  align-items: center;
+  padding-bottom: 56px;
+  background: linear-gradient(rgb(18 58 52 / 0.95) 35%, transparent);
+}
+
+.bottom {
+  bottom: 0;
+  align-items: flex-end;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.label h2 {
+  color: var(--iodine);
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.label .hint {
+  margin-top: 4px;
+  color: var(--link);
+}
+
+.label h2 + p {
+  margin-top: 6px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.layers {
+  position: absolute;
+  top: 88px;
+  left: 24px;
+  display: grid;
+  gap: 4px;
+}
+
+.layer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: rgb(18 58 52 / 0.8);
+  color: var(--bone);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.layer:hover {
+  border-color: var(--drape-line);
+}
+
+.layer:focus-visible {
+  outline: 3px solid var(--iodine);
+  outline-offset: 2px;
+}
+
+.layer-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--dot);
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.layer-faded .layer-dot {
+  background: linear-gradient(90deg, var(--dot) 50%, transparent 50%);
+}
+
+.layer-hidden .layer-dot {
+  background: transparent;
+}
+
+.layer-twig {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #e9d9c4;
+  stroke-width: 1.5;
+}
+
+.layer-hidden .layer-twig {
+  opacity: 0.45;
+}
+
+.layers-note {
+  max-width: 28ch;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgb(18 58 52 / 0.8);
+  color: #a9cdc3;
+  font-size: 0.875rem;
+}
+
+.small-print {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+.layer-state {
+  margin-left: auto;
+  padding-left: 12px;
+  color: #a9cdc3;
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--drape-line);
+  border-radius: 6px;
+  background: var(--drape-deep);
+  color: var(--bone);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.button:hover {
+  border-color: var(--bone);
+}
+
+.button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--iodine);
+  outline-offset: 2px;
+}
+
+.credits {
+  width: min(34rem, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--drape-line);
+  border-radius: 10px;
+  background: var(--drape-deep);
+  color: var(--bone);
+  pointer-events: auto; /* The bar it sits in lets touches through. A window must not. */
+}
+
+.credits::backdrop {
+  background: rgb(6 24 21 / 0.7);
+}
+
+.credits-body {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+
+.credits a {
+  color: var(--iodine);
+}
+
+@media (max-width: 600px) {
+  .top,
+  .bottom {
+    padding-inline: 16px;
+  }
+
+  .bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions {
+    justify-content: stretch;
+  }
+
+  .actions .button {
+    flex: 1 1 auto;
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 800px) {
+  .layers {
+    top: 72px;
+    right: 0;
+    left: 0;
+    display: flex;
+    gap: 6px;
+    padding: 4px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .layer-state {
+    padding-left: 0;
+  }
+
+  /* The notes of every vessel and nerve say it too. */
+  .layers-note {
+    display: none;
+  }
+}

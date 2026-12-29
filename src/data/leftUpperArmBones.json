@@ -1,0 +1,5 @@
+[
+  {"id":"clavicle","name":"Clavicle","z":"Clavicle.l","bp":"clavicle","fma":"FMA13323"},
+  {"id":"scapula","name":"Scapula","z":"Scapula.l","bp":"scapula","fma":"FMA13396","thin":16000},
+  {"id":"humerus","name":"Humerus","z":"Humerus.l","bp":"humerus","fma":"FMA23131"}
+]

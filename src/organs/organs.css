@@ -1,0 +1,37 @@
+.organ-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.organ-tools .button[aria-pressed='true'] {
+  border-color: var(--iodine);
+  color: var(--iodine);
+}
+
+.organ-group h4 {
+  margin: 14px 0 8px;
+  font-size: 1rem;
+}
+
+.organ-group:first-child h4 {
+  margin-top: 0;
+}
+
+.tour-text {
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+/* Done is as wide as Next, so nothing in the bar moves. */
+.tour .study-bar .button-main {
+  min-width: 80px;
+}
+
+.organ-lists > .button {
+  margin-bottom: 16px;
+}
+
+.tour .key {
+  display: inline-block;
+}

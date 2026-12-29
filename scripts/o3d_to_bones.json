@@ -1,0 +1,9 @@
+{
+  "about": "Fits the mirrored Open3DModel upper limb to the BodyParts3D 3.0 bones: point * scale + shift, in metres, Z up",
+  "scale": 0.9671798855684468,
+  "shift": [
+    -0.0015751878974577527,
+    -0.10177131042891886,
+    -0.012776581890279526
+  ]
+}

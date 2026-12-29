@@ -1,0 +1,27 @@
+/* Plain menus over the 3D model. */
+.veil,
+.front {
+  position: absolute;
+  inset: 0;
+}
+
+.veil {
+  pointer-events: none;
+}
+
+.front {
+  overflow-y: auto;
+  padding: 24px;
+  background: rgb(6 24 21 / 0.6);
+}
+
+.front[inert] {
+  visibility: hidden;
+}
+
+.plain-list {
+  display: grid;
+  gap: 8px;
+  max-width: 24rem;
+  margin: 16px 0;
+}

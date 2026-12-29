@@ -1,0 +1,141 @@
+import { group, joint, space } from './topic-kinds.js'
+
+// Isolate mode for the back. The fields are explained in organs.js.
+// The pages are in notes/book/back-pages.js, the tours in back-tours.js, the questions in back-questions.js.
+const row = (letter, from, last) => Array.from({ length: last - from + 1 }, (_, i) => `vertebra-${letter}${from + i}`)
+const NECK = ['atlas', 'axis', ...row('c', 3, 7)]
+const THORAX = row('t', 1, 12)
+const LOW = row('l', 1, 5)
+const SPINE = [...NECK, ...THORAX, ...LOW]
+const RIBS = Array.from({ length: 12 }, (_, i) => `rib-${i + 1}`)
+const LONG = ['anterior-longitudinal-ligament', 'posterior-longitudinal-ligament', 'ligamenta-flava', 'interspinous-ligaments', 'supraspinous-ligament', 'intertransverse-ligaments']
+const TRIANGLE = ['rectus-capitis-posterior-major', 'obliquus-capitis-superior', 'obliquus-capitis-inferior']
+const WIDE = [-300, 300]
+const DEEP = [-300, 300]
+const box = (parts, height, x = WIDE, depth = DEEP) => ({ parts, box: [x, height, depth] })
+
+export const BACK_TOPICS = [
+  joint({
+    id: 'vertebral-column',
+    name: 'Vertebral column',
+    short: 'Whole vertebral column',
+    also: ['spine', 'spinal column', 'backbone', 'scoliosis', 'kyphosis', 'lordosis', 'curvatures'],
+    regions: ['back'],
+    parts: [...SPINE, 'sacrum', 'coccyx', 'intervertebral-discs', ...LONG, 'nuchal-ligament'],
+    about: [...SPINE, 'sacrum', 'coccyx'],
+    bones: ['occipital-bone', ...RIBS, 'hip-bones'],
+    inside: { through: [], hide: [...LONG, 'nuchal-ligament'], words: ['Hide ligaments', 'Show ligaments'] },
+    side: 'lateral',
+    injuries: ['whiplash', 'ankylosing-spondylitis', 'spine-metastasis', 'spinal-tuberculosis', 'neck-burst-fracture', 'lumbar-burst-fracture', 'chance-fracture', 'coccyx-injury'],
+    cases: ['case-round-shoulders', 'case-rib-hump', 'case-heels-and-back'],
+  }),
+  joint({
+    id: 'motion-segment',
+    name: 'A vertebra and its joints',
+    short: 'One vertebra and its joints',
+    also: ['vertebra', 'facet joints', 'zygapophysial joints', 'intervertebral foramen', 'vertebral arch', 'motion segment', 'pedicle', 'lamina'],
+    regions: ['back'],
+    parts: [...row('l', 2, 4), 'intervertebral-discs', 'facet-joints', ...LONG, 'spinal-nerves', 'spinal-ganglia'],
+    about: ['vertebra-l3', 'facet-joints'],
+    bare: ['spinal-nerves', 'spinal-ganglia'],
+    trim: [box(['facet-joints'], [975, 1032]), box(['intervertebral-discs', ...LONG, 'spinal-nerves', 'spinal-ganglia'], [960, 1032])],
+    bones: ['vertebra-l1', 'vertebra-l5'],
+    inside: { through: [], hide: [...LONG, 'facet-joints'], words: ['Hide ligaments', 'Show ligaments'] },
+    side: 'lateral',
+    injuries: ['facet-arthrosis', 'spondylolysis', 'spondylolisthesis', 'neck-dislocation', 'lumbar-stenosis'],
+    cases: ['case-gymnast-back', 'case-joint-injection', 'case-shopping-cart'],
+  }),
+  joint({
+    id: 'discs',
+    name: 'Intervertebral discs',
+    also: ['disc', 'nucleus pulposus', 'anulus fibrosus', 'slipped disc', 'herniated disc', 'prolapsed disc'],
+    regions: ['back'],
+    parts: ['intervertebral-discs', 'anterior-longitudinal-ligament', 'posterior-longitudinal-ligament', 'spinal-dura', 'spinal-ganglia', 'spinal-nerves'],
+    about: ['intervertebral-discs'],
+    bare: ['spinal-ganglia', 'spinal-nerves'],
+    around: [...SPINE, 'sacrum'],
+    inside: { through: [], hide: ['anterior-longitudinal-ligament', 'posterior-longitudinal-ligament', 'spinal-dura'], words: ['Only discs and nerves', 'Show all'] },
+    side: 'lateral',
+    injuries: ['disc-c5-c6', 'disc-c6-c7', 'disc-l3-l4', 'disc-l4-l5', 'disc-l5-s1', 'cauda-equina-syndrome', 'discitis'],
+    cases: ['case-which-disc', 'case-numb-saddle', 'case-back-pain-fever'],
+  }),
+  joint({
+    id: 'atlas-axis',
+    name: 'Atlas and axis',
+    also: ['craniovertebral joints', 'atlanto-axial joint', 'atlanto-occipital joint', 'dens', 'C1', 'C2', 'upper cervical spine', 'transverse ligament'],
+    regions: ['back'],
+    parts: ['occipital-bone', 'atlas', 'axis', 'cruciate-ligament-atlas', 'alar-ligaments', 'tectorial-membrane', 'atlanto-occipital-membranes', 'vertebral-arteries'],
+    about: ['atlas', 'axis', 'cruciate-ligament-atlas', 'alar-ligaments', 'tectorial-membrane', 'atlanto-occipital-membranes'],
+    bare: ['vertebral-arteries'],
+    trim: [box(['vertebral-arteries'], [1444, 1530]), box(['occipital-bone'], [1400, 1516])],
+    bones: ['vertebra-c3'],
+    through: ['occipital-bone', 'atlas', 'axis'],
+    words: ['See the ligaments inside', 'See the bones'],
+    side: 'back',
+    injuries: ['atlas-fracture', 'dens-fracture', 'hangmans-fracture', 'transverse-ligament-rupture', 'alar-ligament-rupture'],
+    cases: ['case-blow-on-crown', 'case-old-woman-neck', 'case-rheumatoid-anesthetic'],
+  }),
+  group({
+    id: 'deep-back-muscles',
+    name: 'Erector spinae and deep back muscles',
+    short: 'Deep back muscles',
+    also: ['intrinsic back muscles', 'paraspinal muscles', 'transversospinalis', 'erector spinae', 'back strain'],
+    regions: ['back'],
+    muscles: ['splenius', 'iliocostalis', 'longissimus', 'spinalis', 'semispinalis', 'multifidus', 'rotatores', 'interspinales', 'intertransversarii', 'levatores-costarum'],
+    nerves: ['posterior-rami'],
+    bones: ['occipital-bone', ...SPINE, 'sacrum', 'hip-bones', ...RIBS],
+    side: 'back',
+    injuries: ['back-strain'],
+    cases: ['case-lifting-boxes'],
+  }),
+  space({
+    id: 'suboccipital-triangle',
+    name: 'Suboccipital triangle',
+    also: ['suboccipital region', 'suboccipital muscles', 'vertebral artery', 'back of the skull'],
+    regions: ['back'],
+    walls: [...TRIANGLE, 'rectus-capitis-posterior-minor'],
+    contents: ['vertebral-arteries', 'suboccipital-nerves', 'greater-occipital-nerves', 'atlanto-occipital-membranes'],
+    about: ['suboccipital-nerves', 'greater-occipital-nerves', ...TRIANGLE, 'rectus-capitis-posterior-minor', 'occipital-arteries'],
+    around: ['atlas', 'axis', 'occipital-bone'],
+    trim: [box(['vertebral-arteries'], [1440, 1530]), box(['greater-occipital-nerves'], [1440, 1535]), box(['occipital-bone'], [1400, 1535])],
+    side: 'back',
+    injuries: ['occipital-neuralgia', 'vertebral-artery-dissection'],
+    cases: ['case-stabs-in-scalp', 'case-stroke-after-neck-turn'],
+  }),
+  {
+    kind: 'nerves',
+    id: 'spinal-cord-coverings',
+    name: 'Spinal cord and its coverings',
+    short: 'Spinal cord',
+    also: ['meninges', 'dura mater', 'arachnoid', 'pia mater', 'epidural space', 'subarachnoid space', 'cerebrospinal fluid', 'CSF', 'medulla spinalis', 'myelum'],
+    regions: ['back'],
+    parts: [
+      'spinal-cord', 'spinal-nerve-roots', 'denticulate-ligaments', 'filum-terminale', 'cauda-equina', 'spinal-dura', 'spinal-ganglia', 'anterior-spinal-artery', 'posterior-spinal-arteries',
+      'segmental-medullary-arteries', 'spinal-veins',
+    ],
+    about: ['spinal-cord', 'spinal-dura', 'denticulate-ligaments', 'anterior-spinal-artery', 'posterior-spinal-arteries', 'segmental-medullary-arteries'],
+    bare: ['anterior-spinal-artery', 'posterior-spinal-arteries', 'segmental-medullary-arteries', 'spinal-veins'],
+    bones: [...SPINE, 'sacrum', 'coccyx'],
+    inside: { through: [], hide: ['spinal-dura'], words: ['Open the dura', 'Close the dura'] },
+    side: 'back',
+    injuries: ['cord-c4', 'cord-c6', 'cord-t6', 'conus-injury', 'central-cord', 'brown-sequard', 'anterior-cord', 'cervical-myelopathy', 'syringomyelia'],
+    cases: ['case-second-pop', 'case-headache-upright', 'case-stab-one-side'],
+  },
+  {
+    kind: 'nerves',
+    id: 'spinal-nerve-topic',
+    name: 'Cauda equina and spinal nerves',
+    short: 'Cauda equina',
+    also: ['nerve roots', 'horse tail', 'lumbar puncture', 'lumbar cistern', 'epidural', 'sciatica', 'dermatomes'],
+    regions: ['back'],
+    parts: ['cauda-equina', 'filum-terminale', 'spinal-cord', 'spinal-dura', 'spinal-ganglia', 'spinal-nerves', 'posterior-rami', 'superior-cluneal-nerves', 'middle-cluneal-nerves'],
+    about: ['cauda-equina', 'filum-terminale', 'spinal-ganglia', 'spinal-nerves', 'posterior-rami', 'superior-cluneal-nerves', 'middle-cluneal-nerves'],
+    bare: ['posterior-rami', 'superior-cluneal-nerves', 'middle-cluneal-nerves'],
+    trim: [box(['spinal-cord', 'spinal-dura', 'spinal-ganglia', 'spinal-nerves', 'cauda-equina'], [780, 1105]), box(['posterior-rami'], [780, 1036], [-55, 55])],
+    bones: ['vertebra-t12', ...LOW, 'sacrum', 'coccyx', 'hip-bones'],
+    inside: { through: [], hide: ['spinal-dura'], words: ['Open the dura', 'Close the dura'] },
+    side: 'back',
+    injuries: ['disc-c5-c6', 'disc-c6-c7', 'disc-l3-l4', 'disc-l4-l5', 'disc-l5-s1', 'lumbar-stenosis', 'cauda-equina-syndrome'],
+    cases: ['case-thumb-tingles', 'case-far-lateral-disc', 'case-raised-leg'],
+  },
+]

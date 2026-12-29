@@ -1,0 +1,9 @@
+{
+  "about": "Fits Z-Anatomy to the BodyParts3D 3.0 bones: point * scale + shift, in metres, Z up",
+  "scale": 0.9683238111605522,
+  "shift": [
+    -0.0007047709096859762,
+    -0.09786887478847614,
+    -0.013205239733221788
+  ]
+}
