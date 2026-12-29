@@ -47,7 +47,7 @@ async function prepare({ gl, scene, camera }, groups, quality) {
     kinds.add(layer)
     const { geometry } = group.children[0]
     // Solid, stepped back while another part is selected, and faded.
-    for (const [transparent, receiveShadow] of [[false, true], [true, true], [true, false]]) {
+    for (const [transparent, receiveShadow] of layer === 'skin' ? [[false, false], [true, false]] : [[false, true], [true, true], [true, false]]) {
       const copy = new MeshStandardMaterial({ vertexColors: material.vertexColors, transparent })
       copy.onBeforeCompile = material.onBeforeCompile
       copy.customProgramCacheKey = material.customProgramCacheKey
@@ -155,7 +155,7 @@ function BackdropLayer({ id, region, layer, meshes, groups, pores, withTwigs, sh
           material={material}
           renderOrder={ORDER.indexOf(layer.id)}
           castShadow={layer.id !== 'skin'}
-          receiveShadow
+          receiveShadow={layer.id !== 'skin'}
           raycast={noTap}
         />
       ))}

@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { CameraControls, CameraControlsImpl, Environment, Lightformer, Outlines } from '@react-three/drei'
 import { Box3, MathUtils, Mesh, Object3D, Raycaster, Vector2, Vector3 } from 'three'
@@ -8,6 +8,7 @@ import { TWIG_LAYERS, TWIG_REGIONS } from '../data/twigs.js'
 import { useQuality } from '../settings/useSettings.js'
 import Alone from './Alone.jsx'
 import Backdrop, { reducedMotion } from './Backdrop.jsx'
+import { progress, subscribe } from './fetching.js'
 import { acrossScene, boxOf, FOV, frameView, HOME_MIDDLE } from './framing.js'
 import Halo from './Halo.jsx'
 import { findShape, glowing, headAt, piecesToDraw } from './heads.js'
@@ -15,7 +16,7 @@ import { HEALTHY, lookOf, SOFT } from './injuryLook.js'
 import { HandLabels, InjuryOverlay } from './InjuryOverlay.jsx'
 import Joined, { BOTH, DRAWN, ONLY_TAPPED } from './Joined.jsx'
 import { markLook, Rim, ShinesThrough } from './Marked.jsx'
-import { HAND, keepRegions, Regions, useCentre, useLayer } from './models.js'
+import { allHere, HAND, keepRegions, Regions, useCentre, useLayer } from './models.js'
 import { skinSurface } from './skinSurface.js'
 import { trimmed } from './trimmed.js'
 import Twigs, { SHINE } from './Twigs.jsx'
@@ -125,7 +126,8 @@ function Part({ mesh, bones, layer, state, joined, selected, picked, pickedThin,
       position-x={mesh.position.x}
       scale-x={mesh.scale.x} // -1 for the right arm, see mirror.js
       castShadow={!faded && !dim && !healthy && layer.id !== 'skin'}
-      receiveShadow={!faded}
+      // What lies under the skin would throw its shadow through it, onto the other leg for example.
+      receiveShadow={!faded && layer.id !== 'skin'}
       renderOrder={lifted ? 3 : clear ? 1.5 + last : faded || glass || dim || (healthy && !solid) ? (layer.id === 'skin' ? 2 : 1) : 0}
       // See-through layers let taps reach what is underneath.
       raycast={faded || glass ? cannotTap : Mesh.prototype.raycast}
@@ -293,7 +295,8 @@ function Lights({ at }) {
 
 // Moves the camera whenever the view changes. onTouch: the student has turned or moved the model.
 // onMiddle: gets the middle of what is in view. sideShown: a ref that gets the side the camera chose.
-function Aim({ view, sideShown, onFocus, onTouch, onMiddle }) {
+// waiting: the model is not there yet, so the camera stays where it is.
+function Aim({ view, waiting, sideShown, onFocus, onTouch, onMiddle }) {
   const controls = useThree((s) => s.controls)
   const size = useThree((s) => s.size)
   const invalidate = useThree((s) => s.invalidate)
@@ -316,7 +319,7 @@ function Aim({ view, sideShown, onFocus, onTouch, onMiddle }) {
   const bones = useLayer('bones')
   const centre = useCentre()
   const regions = useContext(Regions)
-  const atHome = view.area === 'home'
+  const atHome = waiting || view.area === 'home'
   useEffect(() => {
     if (atHome) {
       controls?.setBoundary() // the model turns by itself, and the student cannot move it
@@ -358,7 +361,7 @@ function Aim({ view, sideShown, onFocus, onTouch, onMiddle }) {
   const [a, b, c, d, e, f, g, h] = LAYERS.map((l) => useLayer(needed.has(l.id) ? l.id : 'bones'))
 
   useEffect(() => {
-    if (!controls) return
+    if (!controls || waiting) return
     // Only the size of the screen or of the notes changed: leave the model the way the student has put it.
     if (own.current === view) return
     // With both arms open, the camera goes to the one the student is busy with.
@@ -393,8 +396,17 @@ function Aim({ view, sideShown, onFocus, onTouch, onMiddle }) {
     invalidate()
     // This only runs once the layers have loaded.
     onFocus(view.focus ?? view.load)
-  }, [controls, view, a, b, c, d, e, f, g, h, bones, centre, regions, size, invalidate, onFocus, sideShown])
+  }, [controls, view, waiting, a, b, c, d, e, f, g, h, bones, centre, regions, size, invalidate, onFocus, sideShown])
   return null
+}
+
+function Waiting() {
+  const percent = useSyncExternalStore(subscribe, progress)
+  return (
+    <span>
+      Loading the model…{percent > 0 && <b aria-hidden="true"> {percent}%</b>}
+    </span>
+  )
 }
 
 // In the place of a layer whose files are still on their way.
@@ -406,18 +418,17 @@ function Arriving({ onCount }) {
   return null
 }
 
-function Scene({ home, still, solo, prepareFor, onStage, layerStates, onArriving, onLayer, onReady, locked, injuryView, board, twigs, bare, ...rest }) {
+// waiting: its files are still on their way, so the body of the home screen stays in view and keeps turning.
+// covered: the skin hides everything. The small branches just under it would flicker through.
+function Scene({ home, covered, waiting, settled, onSettled, still, solo, prepareFor, onStage, layerStates, onArriving, onLayer, onReady, locked, injuryView, board, twigs, bare, ...rest }) {
   const centre = useCentre()
-  // The backdrop stays until its layers have faded to those of the next screen.
-  const [settled, setSettled] = useState(false)
   const [first, setFirst] = useState(true)
   const [wasSolo, setWasSolo] = useState(false) // the student came from an organ or topic, so nothing of the body was in view
-  if (home && settled) setSettled(false)
-  if (!home && wasSolo !== solo) setWasSolo(solo)
+  if (!home && !waiting && wasSolo !== solo) setWasSolo(solo)
   const handleDone = useCallback(() => {
-    setSettled(true)
+    onSettled(true)
     setFirst(false)
-  }, [])
+  }, [onSettled])
   const backdrop = home || !settled
   // The hand in the backdrop is the real one, and the rest a light copy. So while it fades, the real other regions are
   // there already, where the camera flies to.
@@ -451,9 +462,9 @@ function Scene({ home, still, solo, prepareFor, onStage, layerStates, onArriving
     <group position={centre}>
       {backdrop && (
         <Backdrop
-          home={home}
+          home={home || waiting}
           first={first}
-          solo={home ? wasSolo : solo}
+          solo={home || waiting ? wasSolo : solo}
           prepareFor={prepareFor}
           regions={regions}
           still={still}
@@ -465,17 +476,19 @@ function Scene({ home, still, solo, prepareFor, onStage, layerStates, onArriving
           onDone={handleDone}
         />
       )}
-      <Alone show={solo && !home} home={home} regions={regions}>
-        {layersOf(regions)}
-        {twigsOf(solo && twigs)}
-      </Alone>
-      <Regions.Provider value={direct}>{layersOf(direct)}</Regions.Provider>
-      {twigsOf(twigs && !solo && !backdrop)}
-      {rest.injury && (
-        <Suspense fallback={null}>
-          <InjuryOverlay injury={rest.injury} view={injuryView} board={board} onSelect={rest.onSelect} />
-        </Suspense>
-      )}
+      <group visible={!waiting}>
+        <Alone show={solo && !home} home={home} regions={regions}>
+          {layersOf(regions)}
+          {twigsOf(solo && twigs)}
+        </Alone>
+        <Regions.Provider value={direct}>{layersOf(direct)}</Regions.Provider>
+        <group visible={!covered}>{twigsOf(twigs && !solo && !backdrop)}</group>
+        {rest.injury && (
+          <Suspense fallback={null}>
+            <InjuryOverlay injury={rest.injury} view={injuryView} board={board} onSelect={rest.onSelect} />
+          </Suspense>
+        )}
+      </group>
     </group>
   )
 }
@@ -538,9 +551,12 @@ export default function Viewer({
   const board = useRef(null)
   const [middle, setMiddle] = useState([0, 0, 0])
   const [arriving, setArriving] = useState(0) // how many layers are still on their way
+  const [settled, setSettled] = useState(false) // the backdrop is gone: its layers have faded to those of this screen
+  if (home && settled) setSettled(false)
+  const waiting = !home && !settled && (arriving > 0 || !allHere(regions, LAYERS.filter((l) => layerStates[l.id] !== 'hidden').map((l) => l.id)))
   const clear = useCallback(
     (e) => {
-      if (locked) return
+      if (locked || waiting) return
       if (tapLayer) return onSelect(nearestPart(state.current, e, ofLayer(tapLayer)))
       if (injury) return onSelect(null)
       // The glow is wider than a thin part. A tap on its edge must not take the glow away.
@@ -548,7 +564,7 @@ export default function Viewer({
       const id = nearestPart(state.current, e, () => true, NEAR)
       if (!id || id !== wholeOf(selectedId)) onSelect(id)
     },
-    [locked, onSelect, tapLayer, injury, selectedId],
+    [locked, waiting, onSelect, tapLayer, injury, selectedId],
   )
   return (
     <>
@@ -569,7 +585,7 @@ export default function Viewer({
       <Lights at={middle} />
       <CameraControls
         makeDefault
-        enabled={!home}
+        enabled={!home && !waiting}
         dollyToCursor
         minDistance={0.06}
         maxDistance={3.2}
@@ -580,6 +596,10 @@ export default function Viewer({
       <Suspense fallback={null}>
         <Scene
           home={home}
+          covered={covered}
+          waiting={waiting}
+          settled={settled}
+          onSettled={setSettled}
           still={still}
           solo={solo}
           prepareFor={prepareFor}
@@ -592,7 +612,7 @@ export default function Viewer({
           onArm={onArm}
           onLayer={onLayer}
           onReady={onReady}
-          locked={locked}
+          locked={locked || waiting}
           through={through}
           lit={lit}
           tapLayer={tapLayer}
@@ -606,13 +626,13 @@ export default function Viewer({
         />
       </Suspense>
       <Suspense fallback={null}>
-        <Aim view={view} sideShown={sideShown} onFocus={onFocus} onTouch={onTouch} onMiddle={setMiddle} />
+        <Aim view={view} waiting={waiting} sideShown={sideShown} onFocus={onFocus} onTouch={onTouch} onMiddle={setMiddle} />
       </Suspense>
       </Regions.Provider>
       {import.meta.env.DEV && <TestHook />}
     </Canvas>
-    <p className="arriving" role="status">{!home && arriving > 0 && <span>Loading the model…</span>}</p>
-    {injury && <HandLabels key={`${injury.id}-${injuryView}`} ref={board} injury={injury} view={injuryView} />}
+    <p className="arriving" role="status">{(waiting || (!home && arriving > 0)) && <Waiting />}</p>
+    {injury && !waiting && <HandLabels key={`${injury.id}-${injuryView}`} ref={board} injury={injury} view={injuryView} />}
     </>
   )
 }

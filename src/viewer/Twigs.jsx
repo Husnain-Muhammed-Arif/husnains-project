@@ -3,6 +3,7 @@ import { useThree } from '@react-three/fiber'
 import { BufferAttribute, BufferGeometry, MeshBasicMaterial, MeshStandardMaterial } from 'three'
 import { isMirrored, LAYERS, modelOf, partById } from '../data/parts.js'
 import { useQuality } from '../settings/useSettings.js'
+import { BRANCHES, fetchFile, want } from './fetching.js'
 import { glowing } from './heads.js'
 import { TURNED } from './mirror.js'
 import { modelFile } from './modelFile.js'
@@ -16,17 +17,16 @@ const cannotTap = () => null
 export const SHINE = 0.5 // how strongly a selected vessel or nerve shines through what covers it
 const files = {}
 // file: the region and the layer, such as left-hand/twigs-veins
-const load = (file) =>
-  (files[file] ??= fetch(modelFile(`${file}.bin`))
-    .then((r) => {
-      if (!r.ok) throw new Error(`No small branches: ${r.status}`)
-      return r.arrayBuffer()
-    })
+const load = (file) => {
+  const url = modelFile(`${file}.bin`)
+  want(url, BRANCHES)
+  return (files[file] ??= fetchFile(url)
     .then(unpack)
     .catch((error) => {
       delete files[file] // so it can be tried again
       throw error
     }))
+}
 
 // Branches that look the same share one material. That saves a phone much work for every picture.
 const looks = {}

@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry } from 'three'
+import { fetchFile } from './fetching.js'
 import { modelFile } from './modelFile.js'
 import { colored } from './models.js'
 
@@ -36,9 +37,4 @@ export function readHome(file, layer) {
 const files = {}
 // For React's use(): the same promise every time.
 export const loadHome = (layer) =>
-  (files[layer] ??= fetch(modelFile(`home/${layer}.bin`))
-    .then((r) => {
-      if (!r.ok) throw new Error(`No model for the home screen: ${r.status}`)
-      return r.arrayBuffer()
-    })
-    .then((file) => readHome(file, layer)))
+  (files[layer] ??= fetchFile(modelFile(`home/${layer}.bin`)).then((file) => readHome(file, layer)))

@@ -6,7 +6,8 @@ models_folder is public/models. The skin of the abdomen and back must be there: 
 "alone", so the app shows them only when the region they come from is not open. The new skin starts at exactly the edges where
 those two end, with the same shading, so no seam shows. It ends at LOW_Z, where the legs must go on.
 The model is genderless: the spot with the genitals is cut out, and a smooth plain piece closes the hole. That piece is drawn,
-and Credits says so. The rest of the surface is not reshaped, and all borders are approximate.
+and Credits says so. The scan is smoothed within 14 mm of that piece. The rest of the surface is not reshaped,
+and all borders are approximate.
 Afterwards run node scripts/drop_flat.mjs on the new file.
 """
 import os
@@ -292,8 +293,45 @@ cover(0.013, 0.03)
 cover(0.013, 0.03)
 bmesh.ops.smooth_vert(bm, verts=inner, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 bm.normal_update()
-for v in inner:
-    v[smooth] = v.normal
+
+
+def blend(reach=0.014, times=20, most=0.0015):
+    """No crease where the plain piece meets the scan: the skin close to that edge is smoothed, less with the distance.
+    Each round pulls the points together and pushes them back out, so the form stays. No point of the scan moves more than most."""
+    rim = KDTree(len(hole))
+    for i, v in enumerate(hole):
+        rim.insert(v.co, i)
+    rim.balance()
+    open_ends = {v for e in bm.edges if e.is_boundary for v in e.verts}
+    share = {}
+    for v in bm.verts:
+        far = rim.find(v.co)[2]
+        if far < reach and v not in open_ends:
+            t = 1 - far / reach
+            share[v] = t * t * (3 - 2 * t)
+    before = {v: v.co.copy() for v in share}
+    made = set(inner)
+    for pull in [0.5, -0.52] * times:
+        new = {v: v.co.lerp(sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges), pull * t) for v, t in share.items()}
+        for v, p in new.items():
+            way = p - before[v]
+            v.co = p if v in made or way.length < most else before[v] + way.normalized() * most
+    bm.normal_update()
+    scan = [(v.co - p).length * 1000 for v, p in before.items() if v not in made]
+    print("BLENDED", len(share), "points. The scan moved", round(sum(scan) / len(scan), 2), "mm on average,", round(max(scan), 2), "at most")
+    # The shading follows the new surface, and further away that of the scan.
+    for v in inner:
+        v[smooth] = v.normal
+    for v, t in share.items():
+        if v not in made:
+            v[smooth] = v[smooth].normalized().lerp(v.normal, min(1, 2 * t)).normalized()
+    for _ in range(4):
+        new = {v: (v[smooth] + sum((e.other_vert(v)[smooth] for e in v.link_edges), Vector()) / len(v.link_edges) * t).normalized() for v, t in share.items()}
+        for v, n in new.items():
+            v[smooth] = n
+
+
+blend()
 print("DRAWN PIECE", len(made), "triangles", [round(m(v.co[k] for v in inner), 3) for k in range(3) for m in (min, max)])
 
 

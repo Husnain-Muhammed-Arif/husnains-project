@@ -4,6 +4,7 @@ import { Box3, BufferAttribute, Color, Mesh, Vector3 } from 'three'
 import { acceleratedRaycast } from 'three-mesh-bvh'
 import { ISOLATED, LYMPH_NODES } from '../data/organs.js'
 import { armsOf, hasLayer, isMirrored, LAYERS, modelOf, onArm, PARTS, partById } from '../data/parts.js'
+import { fetchFile, LATER, want } from './fetching.js'
 import { markHeads } from './heads.js'
 import { mirrored } from './mirror.js'
 import { modelFile } from './modelFile.js'
@@ -14,6 +15,26 @@ import { trimmed } from './trimmed.js'
 import { forgetTwigs } from './Twigs.jsx'
 
 const url = (region, layer) => modelFile(`${region}/${layer}.glb`)
+// Which layer comes first when a region opens.
+const RANK = Object.fromEntries(['bones', 'muscles', 'organs', 'arteries', 'veins', 'nerves', 'ligaments', 'skin'].map((id, i) => [id, i]))
+// The files come through fetching.js, so the most wanted ones go first and a file that fails is tried again.
+const here = new Set()
+const ours = (loader) => {
+  loader.load = (file, onLoad, _, onError) => {
+    const done = (model) => {
+      here.add(file)
+      onLoad(model)
+    }
+    fetchFile(file).then((data) => loader.parse(data, '', done, onError)).catch(onError)
+  }
+}
+// Are all files of these layers here?
+export const allHere = (regions, layers) => regions.every((r) => layers.every((id) => !hasLayer(r, id) || here.has(url(modelOf(r), id))))
+const useFile = (file) => useGLTF(file, true, true, ours)
+const preload = (file, rank) => {
+  want(file, rank)
+  useGLTF.preload(file, true, true, ours)
+}
 // The regions with a folder of files. The home screen shows the hand with its own files, and the rest in one light shape.
 const ALL = [...new Set(PARTS.map((p) => p.region))]
 // The same, and the right arm, which uses the files of the left one.
@@ -47,15 +68,18 @@ const OWN_COLOR = {
   'thoracic-duct': new Color('#f1ead2'), 'spinal-cord': new Color('#efd9a4'), 'spinal-dura': new Color('#e9e2d0'), 'denticulate-ligaments': new Color('#e9e2d0'), 'filum-terminale': new Color('#e3dccb'), 'spinal-ganglia': new Color('#e0a63c'),
   ...Object.fromEntries(PARTS.filter((p) => p.group === 'Portal system').map((p) => [p.id, PORTAL])) }
 
-useGLTF.preload(url('left-hand', 'bones'))
+preload(url('left-hand', 'bones'), 0)
 // After the loading screen: the other regions, so they open without waiting.
 const FILES = ALL.flatMap((region) => LAYERS.filter((l) => hasLayer(region, l.id)).map(({ id }) => ({ region, layer: id })))
 const ROOM = roomFor({ touch: navigator.maxTouchPoints > 0, memory: navigator.deviceMemory })
 export async function loadRest() {
   const rest = FILES.filter(({ region }) => !HAND.includes(region)).map(({ region, layer }) => url(region, layer))
-  if (ROOM === Infinity) return rest.forEach((file) => useGLTF.preload(file))
+  if (ROOM === Infinity) return rest.forEach((file) => preload(file, LATER))
   // On a weak phone they are only fetched, one by one. The browser keeps them, and they take no memory until they are opened.
-  for (const file of rest) await fetch(file, { priority: 'low' }).then((r) => r.blob()).catch(() => {})
+  for (const file of rest) {
+    want(file, LATER)
+    await fetchFile(file).catch(() => {})
+  }
 }
 
 // Forgets the regions that a weak phone has no room for. open: those in view.
@@ -70,6 +94,7 @@ export function keepRegions(open) {
     useGLTF.clear(file)
     for (const node of Object.values(loaded.get(file) ?? {})) node.geometry?.dispose()
     loaded.delete(file)
+    here.delete(file)
     forgetTwigs(region, layer)
   }
 }
@@ -88,7 +113,8 @@ export function nextFile(kind, done) {
 // before, one shape at a time, while the student looks at the menus. The same for vessels that are cut short beside an organ.
 const TRIMS = ISOLATED.flatMap((o) => o.trim ?? [])
 export function useReady({ region, layer }, onDone) {
-  const { nodes } = useGLTF(url(region, layer))
+  preload(url(region, layer), RANK[layer])
+  const { nodes } = useFile(url(region, layer))
   loaded.set(url(region, layer), nodes)
   useEffect(() => {
     const jobs = Object.values(nodes).filter((n) => n.isMesh).flatMap((mesh) => [
@@ -162,8 +188,10 @@ export function useLayer(layer, given) {
   const inView = useContext(Regions)
   const open = given ?? inView
   const wanted = PLACES.map((region) => open.includes(region) && hasLayer(region, layer))
+  // All at once, because React stops at the first one that is not there yet.
+  PLACES.forEach((region, i) => wanted[i] && preload(url(modelOf(region), layer), RANK[layer]))
   // React wants the same number of files every time. For a region that is not needed it is one that is there anyway.
-  const files = PLACES.map((region, i) => useGLTF(wanted[i] ? url(modelOf(region), layer) : url('left-hand', 'bones')).nodes)
+  const files = PLACES.map((region, i) => useFile(wanted[i] ? url(modelOf(region), layer) : url('left-hand', 'bones')).nodes)
   return useMemo(() => {
     const inTrunk = new Set() // the parts of the right shoulder that the chest or back shows already
     const shown = files.map((nodes, i) => {
